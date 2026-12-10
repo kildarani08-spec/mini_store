@@ -1,15 +1,15 @@
 services:
   db:
-    image: pgvector/pgvector:pg18          # Postgres 18 + pgvector already installed
+    image: pgvector/pgvector:pg18 # Postgres 18 + pgvector already installed
     environment:
       POSTGRES_DB: mini_store
       POSTGRES_USER: mini
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - dbdata:/var/lib/postgresql   # data survives restarts
-      - ./db/init:/docker-entrypoint-initdb.d   # your data dump, loaded on FIRST start only
+      - dbdata:/var/lib/postgresql # data survives restarts
+      - ./db/init:/docker-entrypoint-initdb.d # your data dump, loaded on FIRST start only
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mini -d mini_store"]
+      test: [ "CMD-SHELL", "pg_isready -U mini -d mini_store" ]
       interval: 5s
       retries: 10
 
@@ -20,8 +20,9 @@ services:
 
   server:
     build: ./server
-    env_file: ./server/.env                 # your secrets (Razorpay, JWT, LLM…)
-    environment:                            # these override .env inside Docker
+    env_file: ./server/.env # your secrets (Razorpay, JWT, LLM…)
+    environment:
+      # these override .env inside Docker
       DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: mini_store
@@ -32,8 +33,8 @@ services:
     ports:
       - "4000:4000"
     volumes:
-      - ./server/public/images:/app/public/images   # uploaded photos stay on your Mac
-      - hfcache:/app/node_modules/@huggingface/transformers/.cache   # AI model downloaded once
+      - ./server/public/images:/app/public/images # uploaded photos stay on your Mac
+      - hfcache:/app/node_modules/@huggingface/transformers/.cache # AI model downloaded once
     depends_on:
       db:
         condition: service_healthy
@@ -42,7 +43,7 @@ services:
 
   email-worker:
     build: ./server
-    command: ["./node_modules/.bin/tsx", "src/workers/emailWorker.ts"]
+    command: [ "./node_modules/.bin/tsx", "src/workers/emailWorker.ts" ]
     env_file: ./server/.env
     environment:
       DB_HOST: db
@@ -57,7 +58,7 @@ services:
 
   order-worker:
     build: ./server
-    command: ["./node_modules/.bin/tsx", "src/workers/orderWorker.ts"]
+    command: [ "./node_modules/.bin/tsx", "src/workers/orderWorker.ts" ]
     env_file: ./server/.env
     environment:
       DB_HOST: db
