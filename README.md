@@ -1,5 +1,5 @@
 # Mini Store
-
+![CI](https://github.com/kildarani08-spec/mini_store/actions/workflows/ci.yml/badge.svg)
 A full-stack e-commerce store with a customer shop, a complete admin panel and AI features: smart semantic search, an AI product-description writer and a help chatbot that uses RAG and tool calling.
 
 Built with **React + TypeScript**, **Node.js/Express**, **PostgreSQL + pgvector**, **Redis**, **BullMQ**, **Razorpay** and **Docker**.
@@ -162,6 +162,6 @@ mini-store/
 ---
 
 ## Roadmap
-- [ ] CI with GitHub Actions (tests + builds + Docker images)
+- [x] CI with GitHub Actions (tests + builds + Docker images)
 - [ ] Database migrations
 - [ ] AWS deployment (S3 for images, managed Postgres and Redis)
