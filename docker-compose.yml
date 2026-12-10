@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: mini
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - dbdata:/var/lib/postgresql/data     # data survives restarts
+      - dbdata:/var/lib/postgresql   # data survives restarts
       - ./db/init:/docker-entrypoint-initdb.d   # your data dump, loaded on FIRST start only
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mini -d mini_store"]
@@ -42,7 +42,7 @@ services:
 
   email-worker:
     build: ./server
-    command: ["npx", "tsx", "src/workers/emailWorker.ts"]
+    command: ["./node_modules/.bin/tsx", "src/workers/emailWorker.ts"]
     env_file: ./server/.env
     environment:
       DB_HOST: db
@@ -57,7 +57,7 @@ services:
 
   order-worker:
     build: ./server
-    command: ["npx", "tsx", "src/workers/orderWorker.ts"]
+    command: ["./node_modules/.bin/tsx", "src/workers/orderWorker.ts"]
     env_file: ./server/.env
     environment:
       DB_HOST: db
@@ -75,7 +75,7 @@ services:
       context: ./client
       args:
         VITE_API_URL: http://localhost:4000
-        VITE_IMAGE_BASE_URL: http://localhost:4000/images
+        VITE_IMAGE_BASE_URL: http://localhost:4000/images/
     ports:
       - "8080:80"
     depends_on:

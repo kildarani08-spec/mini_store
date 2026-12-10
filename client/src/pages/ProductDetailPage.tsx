@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiRequest, graphqlRequest } from "../lib/api";
-import { formatPrice, imageUrl, deliveryRange } from "../lib/format";
+import { formatPrice, imageUrl } from "../lib/format";
 import { useCart } from "../context/CartContext";
 import DeliveryCheck from "../components/DeliveryCheck";
 
@@ -170,7 +170,7 @@ export default function ProductDetailPage() {
   }
 
   // The exact variant = color + size
-  let selected = null;
+  let selected: any = null;
   for (let i = 0; i < sizeOptions.length; i++) {
     if (sizeOptions[i].size === size) {
       selected = sizeOptions[i];

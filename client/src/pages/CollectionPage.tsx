@@ -166,11 +166,11 @@ export default function CollectionPage() {
   if (searchParams.get("minPrice") !== null || searchParams.get("maxPrice") !== null) {
     let from = "₹0";
     if (searchParams.get("minPrice") !== null) {
-      from = formatPrice(searchParams.get("minPrice"));
+      from = formatPrice(Number(searchParams.get("minPrice")));
     }
     let to = "any";
     if (searchParams.get("maxPrice") !== null) {
-      to = formatPrice(searchParams.get("maxPrice"));
+      to = formatPrice(Number(searchParams.get("maxPrice")));
     }
     priceChip = from + " – " + to;
   }

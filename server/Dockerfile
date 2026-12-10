@@ -14,4 +14,4 @@ ENV NODE_ENV=production
 EXPOSE 4000
 
 # Same as npm run dev, without "watch" (no auto-restart in production)
-CMD ["npx", "tsx", "src/index.ts"]
+CMD ["./node_modules/.bin/tsx", "src/index.ts"]
