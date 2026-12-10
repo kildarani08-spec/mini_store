@@ -10,7 +10,7 @@ Built with **React + TypeScript**, **Node.js/Express**, **PostgreSQL + pgvector*
 
 ## Screenshots
 
-| Shop | Product page |
+| Shop | Product listing & filters|
 |---|---|
 | ![Home](docs/screenshots/home.png) | ![Product](docs/screenshots/product.png) |
 
