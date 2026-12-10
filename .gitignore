@@ -1,0 +1,19 @@
+# secrets
+.env
+server/.env
+client/.env
+
+# private data
+db/init/*.sql
+
+# installed / built files
+node_modules
+dist
+*.log
+
+# uploaded photos (data, not code; they go to S3 later)
+server/public/images/products
+server/public/images/hero
+
+.DS_Store
+cookies.txt

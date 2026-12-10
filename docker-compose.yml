@@ -1,0 +1,87 @@
+services:
+  db:
+    image: pgvector/pgvector:pg18          # Postgres 18 + pgvector already installed
+    environment:
+      POSTGRES_DB: mini_store
+      POSTGRES_USER: mini
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - dbdata:/var/lib/postgresql/data     # data survives restarts
+      - ./db/init:/docker-entrypoint-initdb.d   # your data dump, loaded on FIRST start only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mini -d mini_store"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+
+  server:
+    build: ./server
+    env_file: ./server/.env                 # your secrets (Razorpay, JWT, LLM…)
+    environment:                            # these override .env inside Docker
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: mini_store
+      DB_USER: mini
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: redis://redis:6379
+      CLIENT_URL: http://localhost:8080
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./server/public/images:/app/public/images   # uploaded photos stay on your Mac
+      - hfcache:/app/node_modules/@huggingface/transformers/.cache   # AI model downloaded once
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  email-worker:
+    build: ./server
+    command: ["npx", "tsx", "src/workers/emailWorker.ts"]
+    env_file: ./server/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: mini_store
+      DB_USER: mini
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      db:
+        condition: service_healthy
+
+  order-worker:
+    build: ./server
+    command: ["npx", "tsx", "src/workers/orderWorker.ts"]
+    env_file: ./server/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: mini_store
+      DB_USER: mini
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      db:
+        condition: service_healthy
+
+  client:
+    build:
+      context: ./client
+      args:
+        VITE_API_URL: http://localhost:4000
+        VITE_IMAGE_BASE_URL: http://localhost:4000/images
+    ports:
+      - "8080:80"
+    depends_on:
+      - server
+
+volumes:
+  dbdata:
+  redisdata:
+  hfcache:

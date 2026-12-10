@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Pay Test</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body style="font-family: sans-serif; padding: 24px;">
+  <h2>Mini Store – Payment Test</h2>
+  <p>Order number: <input id="orderNumber" placeholder="MS-XXXXXXXX"></p>
+  <p>Guest email: <input id="email" placeholder="guest@test.com"></p>
+  <button id="payButton">Pay</button>
+  <pre id="result"></pre>
+
+  <script>
+    var resultBox = document.getElementById("result");
+
+    async function startPayment() {
+      var orderNumber = document.getElementById("orderNumber").value.trim();
+      var email = document.getElementById("email").value.trim();
+
+      // 1. Ask OUR backend for a Razorpay order
+      var createResponse = await fetch("/payments/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderNumber: orderNumber, email: email })
+      });
+      var data = await createResponse.json();
+      if (createResponse.ok === false) {
+        resultBox.textContent = "Error: " + data.message;
+        return;
+      }
+
+      // 2. Open the Razorpay popup
+      var options = {
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        order_id: data.razorpayOrderId,
+        name: "Mini Store",
+        description: "Order " + data.orderNumber,
+        prefill: data.prefill,
+        handler: async function (response) {
+          // 3. Payment done → send Seal 1 to OUR backend
+          var verifyResponse = await fetch("/payments/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(response)
+          });
+          var verifyData = await verifyResponse.json();
+          resultBox.textContent = verifyData.message + " (" + verifyData.orderNumber + ")";
+        }
+      };
+
+      var razorpay = new Razorpay(options);
+      razorpay.on("payment.failed", function (response) {
+        resultBox.textContent = "Payment failed: " + response.error.description;
+      });
+      razorpay.open();
+    }
+
+    document.getElementById("payButton").addEventListener("click", startPayment);
+  </script>
+</body>
+</html>
