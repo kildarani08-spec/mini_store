@@ -7,7 +7,14 @@ let socket: Socket | null = null;
 // Give the existing connection, or create it the first time
 export function getSocket() {
   if (socket === null) {
-    socket = io(import.meta.env.VITE_API_URL, { withCredentials: true });
+    const socketPath = import.meta.env.VITE_SOCKET_PATH;
+    if (socketPath !== undefined && socketPath !== "") {
+      // Live site: same website, through the /api proxy (long-polling works through proxies)
+      socket = io({ path: socketPath, transports: ["polling"], withCredentials: true });
+    } else {
+      // Local: talk to the server directly
+      socket = io(import.meta.env.VITE_API_URL, { withCredentials: true });
+    }
   }
   return socket;
 }

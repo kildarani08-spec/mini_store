@@ -9,9 +9,15 @@ export const REFRESH_IDLE_DAYS = 7;
 export const REFRESH_MAX_DAYS = 30;
 
 // Refresh cookie is sent ONLY to /auth/... (refresh + logout need it)
-const REFRESH_PATH = "/auth";
+const REFRESH_PATH =refreshCookiePath()
 const DAY_MS = 24 * 60 * 60 * 1000;
-
+// Browser path for the refresh cookie: "/auth" locally, "/api/auth" on the live site
+function refreshCookiePath() {
+  if (process.env.REFRESH_COOKIE_PATH !== undefined) {
+    return process.env.REFRESH_COOKIE_PATH;
+  }
+  return "/auth";
+}
 function isProduction() {
   return process.env.NODE_ENV === "production";
 }

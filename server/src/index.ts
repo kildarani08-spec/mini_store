@@ -29,7 +29,15 @@ import facetRoutes from "./routes/facetRoutes";
 
 
 const app = express();
-const PORT = 4000;
+// Live site: Netlify → Render → our app (2 proxies), so the real user IP is read correctly
+if (process.env.TRUST_PROXY === "true") {
+  app.set("trust proxy", 2);
+}
+// Render chooses the port and gives it in PORT; locally we use 4000
+let PORT = 4000;
+if (process.env.PORT !== undefined) {
+  PORT = Number(process.env.PORT);
+}
 
 // ---------- 1. Middleware (runs for every request) ----------
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
@@ -80,6 +88,12 @@ app.use(function (req, res) {
 // ---------- 5. Start ----------
 async function start() {
   await connectRedis();
+    // Render free plan has no separate worker service → run the workers inside this process
+  if (process.env.RUN_WORKERS === "true") {
+    await import("./workers/emailWorker");
+    await import("./workers/orderWorker");
+    console.log("Workers running inside the server");
+  }
 
   // Express + Socket.IO share ONE http server (same port 4000)
   const server = http.createServer(app);
