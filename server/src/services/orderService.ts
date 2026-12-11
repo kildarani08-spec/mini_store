@@ -145,7 +145,7 @@ export async function placeOrder(input: PlaceOrderInput) {
 
     // 2. Load cart items + LOCK variant rows (same order every time → no deadlocks)
     const itemsResult = await client.query(
-           "SELECT ci.variant_id, ci.quantity, v.stock, v.sku, v.size, v.color, p.name, p.price, p.is_active" +
+      "SELECT ci.variant_id, ci.quantity, v.stock, v.sku, v.size, v.color, p.name, p.price, p.is_active" +
       " FROM cart_items ci" +
       " JOIN product_variants v ON v.id = ci.variant_id" +
       " JOIN products p ON p.id = v.product_id" +
@@ -163,7 +163,7 @@ export async function placeOrder(input: PlaceOrderInput) {
 
     // 3. Stock check
     const problems: string[] = [];
-      for (let i = 0; i < items.length; i++) {
+    for (let i = 0; i < items.length; i++) {
       const item = items[i];
       const label = item.name + " (" + item.color + ", " + item.size + ")";
       if (item.is_active === false) {
@@ -289,7 +289,7 @@ export async function placeOrder(input: PlaceOrderInput) {
         " gst_rate, taxable_amount, gst_amount)" +
         " VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
         [order.id, item.variant_id, item.name, item.sku, item.size, item.color, item.price, item.quantity,
-          lineGst.rate, lineGst.taxable, lineGst.tax]
+        lineGst.rate, lineGst.taxable, lineGst.tax]
       );
       await client.query(
         "UPDATE product_variants SET stock = stock - $1 WHERE id = $2",
@@ -475,9 +475,15 @@ export async function getOrderForUser(orderNumber: string, userId: number) {
 }
 
 export async function getOrderForGuest(orderNumber: string, email: string) {
+  // Match the order number AND the email on the order:
+  // - guest order  → guest_email (ignore capitals/spaces)
+  // - user order   → the account's email
   return loadOrderDetail(
-    "o.order_number = $1 AND o.user_id IS NULL AND o.guest_email = $2",
-    [orderNumber, email],
+    "o.order_number = $1 AND (" +
+    "LOWER(TRIM(o.guest_email)) = $2 " +
+    "OR o.user_id IN (SELECT id FROM users WHERE LOWER(email) = $2)" +
+    ")",
+    [orderNumber.toUpperCase(), email],
     false
   );
 }
